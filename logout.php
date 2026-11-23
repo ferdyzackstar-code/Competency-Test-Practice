@@ -1,5 +1,5 @@
 <?php
 session_start();
 session_destroy();
-echo "<script>alert('Anda telah berhasil logout.'); window.location='login.php';</script>";
+echo "<script>alert('Logout Berhasil!'); window.location='login.php'</script>";
 ?>

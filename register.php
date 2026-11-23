@@ -1,4 +1,5 @@
 <?php
+
 include 'config/koneksi.php';
 
 if (isset($_POST['register'])) {
@@ -8,50 +9,55 @@ if (isset($_POST['register'])) {
     $namalengkap = $_POST['NamaLengkap'];
     $alamat = $_POST['Alamat'];
 
-    $query = $pdo->prepare(
+    $query = $pdo->prepare (
         "INSERT INTO gallery_user (Username, Password, Email, NamaLengkap, Alamat) VALUES (?, ?, ?, ?, ?)"
     );
+
     if ($query->execute([$username, $password, $email, $namalengkap, $alamat])) {
-        echo "<script>alert('Registrasi Berhasil! Silakan Login.'); window.location='login.php';</script>";
+        echo "<script>alert('Registrasi Berhasil!'); window.location='login.php';</script>";
     } else {
         echo "<script>alert('Registrasi Gagal!');</script>";
     }
+    
 }
+
 ?>
 
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <title>Registrasi - Galeri Foto</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrasi - Web Gallery</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <div class="container">
-        <h2 class="text-center">Daftar Akun Baru</h2>
-        <form method="POST" action="">
+        <h2 class="text-center">Registrasi User</h2>
+        <form action="" method="POST">
             <div class="form-group">
-                <label>Username</label>
+                <label for="">Username</label>
                 <input type="text" name="Username" class="form-control" required>
             </div>
             <div class="form-group">
-                <label>Password</label>
+                <label for="">Password</label>
                 <input type="password" name="Password" class="form-control" required>
             </div>
             <div class="form-group">
-                <label>Email</label>
+                <label for="">Email</label>
                 <input type="email" name="Email" class="form-control" required>
             </div>
             <div class="form-group">
-                <label>Nama Lengkap</label>
+                <label for="">Nama Lengkap</label>
                 <input type="text" name="NamaLengkap" class="form-control" required>
             </div>
             <div class="form-group">
-                <label>Alamat</label>
-                <textarea name="Alamat" class="form-control" required></textarea>
+                <label for="">Alamat</label>
+                <textarea name="Alamat" id="" class="form-control" required></textarea>
             </div>
-            <button type="submit" name="register" class="btn">Daftar</button>
+            <button  type="submit" class="btn" name="register">Daftar</button>
         </form>
-        <p class="text-center" style="margin-top: 15px;">Sudah punya akun? <a href="login.php">Login di sini</a></p>
+        <p class="text-center">Sudah punya akun?<a href="login.php">Login Disini!</a></p>
     </div>
 </body>
 </html>
