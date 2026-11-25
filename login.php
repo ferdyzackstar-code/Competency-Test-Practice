@@ -7,8 +7,8 @@ if (isset($_POST['login'])) {
     $username = $_POST['Username'];
     $password = $_POST['Password'];
 
-    $query = $pdo->prepare(
-        "SELECT UserID, Username, Password FROM gallery_user WHERE username = ? LIMIT 1"
+    $query = $pdo->prepare (
+        "SELECT UserID, Username, Password FROM gallery_user WHERE Username = ? LIMIT 1"
     );
 
     $query->execute([$username]);
@@ -22,7 +22,7 @@ if (isset($_POST['login'])) {
 
         echo "<script>alert('Login Berhasil!'); window.location='index.php';</script>";
     } else {
-        echo "<script>alert('Username atau Password Salah!'); window.location='login.php'</script>";
+        echo "<script>alert('Username atau Password Salah!'); window.location='login.php';</script>";
     }
 }
 
@@ -42,15 +42,15 @@ if (isset($_POST['login'])) {
         <form action="" method="POST">
             <div class="form-group">
                 <label for="">Username</label>
-                <input type="text" name="Username" class="form-control" required>
+                <input type="text" name="Username" id="" required class="form-control">
             </div>
             <div class="form-group">
                 <label for="">Password</label>
-                <input type="password" name="Password" class="form-control" required>
+                <input type="password" name="Password" id="" required class="form-control">
             </div>
-            <button class="btn" name="login" type="submit">Login</button>
+            <button class="btn" type="submit" name="login">Login</button>
         </form>
-        <p class="text-center">Belum punya akun?<a href="register.php">Register Disini!</a></p>
+        <p class="text-center">Belum punya akun? <a href="register.php">Register Disini!</a></p>
     </div>
 </body>
 </html>

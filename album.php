@@ -1,78 +1,64 @@
 <?php
+
 session_start();
 include 'config/koneksi.php';
 
-if (empty($_SESSION['userid'])) {
-    header('Location: login.php');
+if (empty($_SESSION['username'])) {
+    header ('Location: login.php');
     exit;
 }
 
-// Logika Tambah Album
 if (isset($_POST['tambah_album'])) {
-    $nama_album = $_POST['NamaAlbum'];
+    $namaalbum = $_POST['NamaAlbum'];
     $deskripsi = $_POST['Deskripsi'];
-    $tanggal = date('Y-m-d');
+    $tanggal = date ('Y-m-d');
     $userid = $_SESSION['userid'];
 
-    $query = $pdo->prepare(
-        "INSERT INTO gallery_album (NamaAlbum, Deskripsi, TanggalDibuat, UserID) VALUES (?, ?, ?, ?)"
-    );
-
-    if ($query->execute([$nama_album, $deskripsi, $tanggal, $userid])) {
-        echo "<script>alert('Album berhasil ditambahkan!'); window.location='album.php';</script>";
+    $query = $pdo->prepare ("INSERT INTO gallery_album (NamaAlbum, Deskripsi, TanggalDibuat, UserID) VALUES (?, ?, ?, ?)");
+    if ($query->execute([$namaalbum, $deskripsi, $tanggal, $userid])) {
+        echo "<script>alert('Berhasil Menambahkan Album!'); window.location='album.php';</script>";
     } else {
-        echo "<script>alert('Gagal menambah album!');</script>";
+        echo "<script>alert('Gagal Menambahkan Album!'); window.location='album.php';</script>";
     }
 }
 
-// Logika Hapus Album
 if (isset($_GET['hapus'])) {
     $albumid = $_GET['hapus'];
-    // Hapus album sesuai ID. Karena di DB kita set CASCADE, foto di dalamnya otomatis ikut terhapus!
     $userid = $_SESSION['userid'];
-    $query = $pdo->prepare("DELETE FROM gallery_album WHERE AlbumID = ? AND UserID = ?");
-    
-    if ($query->execute([$albumid, $userid])) {
-        echo "<script>alert('Album berhasil dihapus!'); window.location='album.php';</script>";
+
+    $sql = $pdo->prepare ("DELETE FROM gallery_album WHERE AlbumID = ? AND UserID = ?");
+    if ($sql->execute([$albumid, $userid])) {
+        echo "<script>alert('Berhasil Menghapus Album!'); window.location='album.php';</script>";
+    } else {
+        echo "<script>alert('Gagal Menambahkan Album!'); window.location='album.php';</script>";
     }
 }
+
 ?>
 
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <title>Kelola Album - Galeri Foto</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Album - Web Gallery</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-    <!-- Navbar -->
-    <div class="navbar">
-        <a href="index.php">Beranda (Galeri)</a>
-        <a href="album.php">Kelola Album</a>
-        <a href="foto.php">Kelola Foto</a>
-        <a href="logout.php" class="right">Logout</a>
-    </div>
-
     <div class="container" style="max-width: 800px;">
-        <h2>Kelola Album</h2>
-        
-        <!-- Form Tambah Album -->
-        <form method="POST" action="">
+        <h2 class="text-center">Kelola Album Saya</h2>
+        <form action="" method="POST">
             <div class="form-group">
-                <label>Nama Album</label>
+                <label for="">Nama Album</label>
                 <input type="text" name="NamaAlbum" class="form-control" required>
             </div>
             <div class="form-group">
-                <label>Deskripsi Album</label>
-                <textarea name="Deskripsi" class="form-control" required></textarea>
+                <label for="">Deskripsi</label>
+                <textarea name="Deskripsi" id="" class="form-control" required></textarea>
             </div>
-            <button type="submit" name="tambah_album" class="btn">Tambah Album</button>
+            <button class="btn" type="submit" name="tambah_album">Tambah Album</button>
         </form>
-
-        <hr style="margin: 30px 0;">
-
-        <!-- Tabel Tampil Album -->
-        <h3>Daftar Album Saya</h3>
+        <hr style="margin: 30px;">
         <table>
             <thead>
                 <tr>
@@ -84,21 +70,20 @@ if (isset($_GET['hapus'])) {
                 </tr>
             </thead>
             <tbody>
-                <?php
-                $userid = $_SESSION['userid'];
+                <?php 
                 $no = 1;
-                $sql = $pdo->prepare("SELECT * FROM gallery_album WHERE UserID = ?");
-                $sql->execute([$userid]);
+                $userid = $_SESSION['userid'];
+                $sql = $pdo->prepare ("SELECT * FROM gallery_album WHERE UserID = ?");
+                $sql->execute ([$userid]);
                 while ($data = $sql->fetch()) {
                 ?>
                 <tr>
-                    <td><?php echo $no++; ?></td>
-                    <td><?php echo $data['NamaAlbum']; ?></td>
-                    <td><?php echo $data['Deskripsi']; ?></td>
-                    <td><?php echo $data['TanggalDibuat']; ?></td>
-                    <td>
-                        <!-- Tombol Hapus dengan konfirmasi -->
-                        <a href="?hapus=<?php echo $data['AlbumID']; ?>" onclick="return confirm('Yakin ingin menghapus album ini? Semua foto di dalamnya akan ikut terhapus!')" style="color: red;">Hapus</a>
+                    <td><?= $no++ ?></td>
+                    <td><?= $data['NamaAlbum']; ?></td>
+                    <td><?= $data['Deskripsi']; ?></td>
+                    <td><?= $data['TanggalDibuat']; ?></td>
+                    <td>    
+                        <a href="?hapus <?= $data['AlbumID'] ?>" onclick="return confirm('Yakin Ingin Menghapus Album Ini?')" style="color: red;">Hapus</a>
                     </td>
                 </tr>
                 <?php } ?>
