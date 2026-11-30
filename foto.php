@@ -1,99 +1,109 @@
-<?php
+<?php 
+
 session_start();
 include 'config/koneksi.php';
 
 if (empty($_SESSION['userid'])) {
-    header('Location: login.php');
+    header ('Location: login.php');
     exit;
 }
 
 $userid = $_SESSION['userid'];
 
-// 1. LOGIKA TAMBAH FOTO
 if (isset($_POST['tambah_foto'])) {
     $judul = $_POST['JudulFoto'];
     $deskripsi = $_POST['DeskripsiFoto'];
+    $tanggal = date ('Y-m-d');
     $albumid = $_POST['AlbumID'];
-    $tanggal = date('Y-m-d');
 
     $foto = $_FILES['LokasiFile']['name'];
     $tmp = $_FILES['LokasiFile']['tmp_name'];
     $nama_foto = rand() . '-' . $foto;
     $lokasi = 'assets/img/';
 
-    $albumCheck = $pdo->prepare("SELECT AlbumID FROM gallery_album WHERE AlbumID = ? AND UserID = ?");
+    $albumCheck = $pdo->prepare (
+        "SELECT AlbumID FROM gallery_album WHERE AlbumID = ? AND UserID = ?"
+    );
+
     $albumCheck->execute([$albumid, $userid]);
+    $albumResult = $albumCheck->fetch();
 
-    $albumExists = $albumCheck->fetch();
-
-
-    if ($albumExists && move_uploaded_file($tmp, $lokasi . $nama_foto)) {
-        $query = $pdo->prepare(
+    if ($albumResult && move_uploaded_file($tmp, $lokasi . $nama_foto)) {
+        $query = $pdo->prepare (
             "INSERT INTO gallery_foto (JudulFoto, DeskripsiFoto, TanggalUnggah, LokasiFile, AlbumID, UserID) VALUES (?, ?, ?, ?, ?, ?)"
         );
+
         if ($query->execute([$judul, $deskripsi, $tanggal, $nama_foto, $albumid, $userid])) {
-            echo "<script>alert('Foto berhasil diunggah!'); window.location='foto.php';</script>";
+            echo "<script>alert('Tambah Foto Berhasil'); window.location='foto.php'</script>";
         } else {
-            unlink($lokasi . $nama_foto);
-            echo "<script>alert('Gagal menyimpan data foto!');</script>";
+            unlink ($lokasi . $nama_foto);
+            echo "<script>alert('Tambah Foto Gagal'); window.location='foto.php'</script>";
         }
     }
 }
 
-// 2. LOGIKA EDIT FOTO (Hanya update teks & kategori album)
 if (isset($_POST['edit_foto'])) {
     $fotoid = $_POST['FotoID'];
     $judul = $_POST['JudulFoto'];
     $deskripsi = $_POST['DeskripsiFoto'];
     $albumid = $_POST['AlbumID'];
 
-    $albumCheck = $pdo->prepare("SELECT AlbumID FROM gallery_album WHERE AlbumID = ? AND UserID = ?");
-    $albumCheck->execute([$albumid,$userid]);
+    $albumCheck = $pdo->prepare (
+        "SELECT AlbumID FROM gallery_album WHERE AlbumID = ? AND UserID = ?"
+    );
 
+    $albumCheck->execute([$albumid, $userid]);
     $albumResult = $albumCheck->fetch();
+
     if ($albumResult) {
-        $query = $pdo->prepare(
+        $query = $pdo->prepare (
             "UPDATE gallery_foto SET JudulFoto = ?, DeskripsiFoto = ?, AlbumID = ? WHERE FotoID = ? AND UserID = ?"
         );
 
         if ($query->execute([$judul, $deskripsi, $albumid, $fotoid, $userid])) {
-            echo "<script>alert('Data foto berhasil diperbarui!'); window.location='foto.php';</script>";
+            echo "<script>alert('Update Foto Berhasil'); window.location='foto.php'</script>";
+        } else {
+            echo "<script>alert('Update Foto Gagal'); window.location='foto.php'</script>";
         }
     }
 }
 
-// 3. LOGIKA HAPUS FOTO
 if (isset($_GET['hapus'])) {
     $fotoid = $_GET['hapus'];
-    $query = $pdo->prepare("SELECT LokasiFile FROM gallery_foto WHERE FotoID = ? AND UserID = ?");
-    $query->execute([$fotoid,$userid]);
-    $result = $query->fetch();
+    $lokasiCheck = $pdo->prepare ("SELECT LokasiFile FROM gallery_foto WHERE FotoID = ? AND UserID = ?");
+    $lokasiCheck->execute([$fotoid, $userid]);
+    $lokasiResult = $lokasiCheck->fetch();
 
-    if ($result) {
-        $nama_file = $result['LokasiFile'];
+    if ($lokasiResult) {
+        $nama_file = $lokasiResult['LokasiFile'];
+
         if (is_file('assets/img/' . $nama_file)) {
             unlink('assets/img/' . $nama_file);
         }
-
-        $delete = $pdo->prepare("DELETE FROM gallery_foto WHERE FotoID = ? AND UserID = ?");
-        $delete->execute([$fotoid,$userid]);
-        echo "<script>alert('Foto berhasil dihapus!'); window.location='foto.php';</script>";
+        
+        $delete = $pdo->prepare ("DELETE FROM gallery_foto WHERE FotoID = ? AND UserID = ?");
+        $delete->execute([$fotoid, $userid]);
+        echo "<script>alert('Hapus Foto Berhasil'); window.location='foto.php'</script>";
+    } else {
+        echo "<script>alert('Hapus Foto Gagal'); window.location='foto.php'</script>";
     }
 }
 
 if (isset($_GET['edit'])) {
-    $fotoid = filter_input(INPUT_GET, 'edit', FILTER_VALIDATE_INT);
+    $fotoid = filter_input (INPUT_GET, 'edit', FILTER_VALIDATE_INT);
     if (!$fotoid) {
-        header('Location: foto.php');
+        header ('Location = foto.php');
         exit;
-    }
+    } 
 
-    $query_edit = $pdo->prepare("SELECT * FROM gallery_foto WHERE FotoID = ? AND UserID = ?");
+    $query_edit = $pdo->prepare (
+        "SELECT * FROM gallery_foto WHERE FotoID = ? AND UserID = ?"
+    );
     $query_edit->execute([$fotoid, $userid]);
     $editResult = $query_edit->fetch();
 
     if (!$editResult) {
-        header('Location: foto.php');
+        header ('Location = foto.php');
         exit;
     }
 }

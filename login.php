@@ -20,10 +20,11 @@ if (isset($_POST['login'])) {
         $_SESSION['username'] = $data['Username'];
         $_SESSION['status_login'] = true;
 
-        echo "<script>alert('Login Berhasil!'); window.location='index.php';</script>";
+        echo "<script>alert('Login Berhasil'); window.location='index.php'</script>";
     } else {
-        echo "<script>alert('Username atau Password Salah!'); window.location='login.php';</script>";
+        echo "<script>alert('Login Gagal'); window.location='login.php'</script>";
     }
+
 }
 
 ?>
@@ -42,15 +43,15 @@ if (isset($_POST['login'])) {
         <form action="" method="POST">
             <div class="form-group">
                 <label for="">Username</label>
-                <input type="text" name="Username" id="" required class="form-control">
+                <input type="text" name="Username" class="form-control" required>
             </div>
             <div class="form-group">
                 <label for="">Password</label>
-                <input type="password" name="Password" id="" required class="form-control">
+                <input type="password" name="Password" class="form-control" required>
             </div>
             <button class="btn" type="submit" name="login">Login</button>
         </form>
-        <p class="text-center">Belum punya akun? <a href="register.php">Register Disini!</a></p>
+        <p class="text-center">Belum punya akun? <a href="register.php">Register disini!</a></p>
     </div>
 </body>
 </html>
