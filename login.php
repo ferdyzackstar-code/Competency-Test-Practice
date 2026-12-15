@@ -8,7 +8,7 @@ if (isset($_POST['login'])) {
     $password = $_POST['Password'];
 
     $query = $pdo->prepare (
-        "SELECT UserID, Username, Password FROM gallery_user WHERE Username = ? LIMIT 1"
+        'SELECT UserID, Username, Password FROM gallery_user WHERE Username = ? LIMIT 1'
     );
 
     $query->execute([$username]);
@@ -20,11 +20,10 @@ if (isset($_POST['login'])) {
         $_SESSION['username'] = $data['Username'];
         $_SESSION['status_login'] = true;
 
-        echo "<script>alert('Login Berhasil'); window.location='index.php'</script>";
+        echo "<script>alert('Login Successfully!'); window.location='index.php';</script>";
     } else {
-        echo "<script>alert('Login Gagal'); window.location='login.php'</script>";
+        echo "<script>alert('Login Failed!'); window.location='login.php';</script>";
     }
-
 }
 
 ?>
@@ -34,24 +33,24 @@ if (isset($_POST['login'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Web Gallery</title>
+    <title>Login Page - Web Gallery</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <div class="container">
-        <h2 class="text-center">Login User</h2>
+        <h2 class="text-center">Login User Page</h2>
         <form action="" method="POST">
-            <div class="form-group">
-                <label for="">Username</label>
-                <input type="text" name="Username" class="form-control" required>
-            </div>
-            <div class="form-group">
-                <label for="">Password</label>
-                <input type="password" name="Password" class="form-control" required>
-            </div>
-            <button class="btn" type="submit" name="login">Login</button>
+        <div class="form-group">
+            <label for="">Username</label>
+            <input type="text" name="Username" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="">Password</label>
+            <input type="password" name="Password" class="form-control" required>
+        </div>
+        <button class="btn" type="submit" name="login">Login!</button>
         </form>
-        <p class="text-center">Belum punya akun? <a href="register.php">Register disini!</a></p>
+        <p class="text-center">Not have account yet? <a href="register.php">Register Here!</a></p>
     </div>
 </body>
 </html>

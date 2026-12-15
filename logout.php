@@ -1,7 +1,7 @@
 <?php
 
 session_start();
-session_destroy();
-echo "<script>alert('Logout Berhasil'); window.location='login.php'</script>";
+session_destroy();;
+echo "<script>alert('Logout Successfully!'); window.location='login.php';</script>";
 
 ?>

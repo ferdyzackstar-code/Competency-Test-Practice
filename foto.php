@@ -150,7 +150,7 @@ if (isset($_GET['edit'])) {
                         while ($album = $sql_album->fetch()) {
                             // Cek jika album ini adalah album foto tersebut, maka berikan atribut 'selected'
                             $selected = ($album['AlbumID'] == $editResult['AlbumID']) ? 'selected' : '';
-                            echo "<option value='".$album['AlbumID']."' $selected>".$album['NamaAlbum']."</option>";
+                            echo "<option value='" . $album['AlbumID'] . "' $selected>" . $album['NamaAlbum']."</option>";
                         }
                         ?>
                     </select>

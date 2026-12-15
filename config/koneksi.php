@@ -1,17 +1,17 @@
 <?php
 
-$host = "localhost";
-$name = "root";
-$pass = "";
-$dbname = "db_galeri";
+$host = 'localhost';
+$name = 'root';
+$pass = '';
+$dbname = 'db_galeri';
 
 $dsn = "mysql:host=$host;dbname=$dbname";
 
 try {
     $pdo = new PDO ($dsn, $name, $pass);
-    // echo "Koneksi Berhasil";
+    //echo "Connection Successfully!";
 } catch (\PDOException $e) {
-    die ("Koneksi Gagal: " . $e->getMessage());
+    die ('Connection Failed: ' . $e->getMessage());
 }
 
 ?>
