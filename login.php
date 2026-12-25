@@ -1,7 +1,7 @@
 <?php
 
-session_start();
 include 'config/koneksi.php';
+session_start();
 
 if (isset($_POST['login'])) {
     $username = $_POST['Username'];
@@ -13,16 +13,16 @@ if (isset($_POST['login'])) {
 
     $query->execute([$username]);
     $data = $query->fetch();
-
+    
     if ($data && password_verify($password, $data['Password'])) {
         session_regenerate_id(true);
         $_SESSION['userid'] = $data['UserID'];
         $_SESSION['username'] = $data['Username'];
         $_SESSION['status_login'] = true;
 
-        echo "<script>alert('Login Successfully!'); window.location='index.php';</script>";
+        echo "<script>alert('Login Successfully!');window.location='index.php';</script>";
     } else {
-        echo "<script>alert('Login Failed!'); window.location='login.php';</script>";
+        echo "<script>alert('Login Failed!');window.location='index.php';</script>";
     }
 }
 
@@ -33,24 +33,24 @@ if (isset($_POST['login'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Page - Web Gallery</title>
+    <title>Login - Web Gallery</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <div class="container">
-        <h2 class="text-center">Login User Page</h2>
+        <h2 class="text-center">Login Page</h2>
         <form action="" method="POST">
-        <div class="form-group">
-            <label for="">Username</label>
-            <input type="text" name="Username" class="form-control" required>
-        </div>
-        <div class="form-group">
-            <label for="">Password</label>
-            <input type="password" name="Password" class="form-control" required>
-        </div>
-        <button class="btn" type="submit" name="login">Login!</button>
+            <div class="form-group">
+                <label for="">Username</label>
+                <input type="text" name="Username" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="">Password</label>
+                <input type="password" name="Password" class="form-control" required>
+            </div>
+            <button class="btn" name="login" type="submit">Login</button>
         </form>
-        <p class="text-center">Not have account yet? <a href="register.php">Register Here!</a></p>
+        <p class="text-center">Not have an account yet? <a href="register.php">Register here!</a></p>
     </div>
 </body>
 </html>
