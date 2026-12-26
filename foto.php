@@ -1,9 +1,9 @@
-<?php 
+<?php
 
-session_start();
 include 'config/koneksi.php';
+session_start();
 
-if (empty($_SESSION['userid'])) {
+if (!isset($_SESSION['userid'])) {
     header ('Location: login.php');
     exit;
 }
@@ -11,102 +11,90 @@ if (empty($_SESSION['userid'])) {
 $userid = $_SESSION['userid'];
 
 if (isset($_POST['tambah_foto'])) {
-    $judul = $_POST['JudulFoto'];
-    $deskripsi = $_POST['DeskripsiFoto'];
-    $tanggal = date ('Y-m-d');
+    $judulfoto = $_POST['JudulFoto'];
+    $deskripsifoto = $_POST['DeskripsiFoto'];
+    $tanggalunggah = date ('Y-m-d');
     $albumid = $_POST['AlbumID'];
 
     $foto = $_FILES['LokasiFile']['name'];
     $tmp = $_FILES['LokasiFile']['tmp_name'];
-    $nama_foto = rand() . '-' . $foto;
-    $lokasi = 'assets/img/';
+    $namafoto = rand() . '-' . $foto;
+    $lokasifoto = 'assets/img/';
 
-    $albumCheck = $pdo->prepare (
-        "SELECT AlbumID FROM gallery_album WHERE AlbumID = ? AND UserID = ?"
-    );
-
+    $albumCheck = $pdo->prepare ('SELECT AlbumID FROM gallery_album WHERE AlbumID = ? AND UserID = ?');
     $albumCheck->execute([$albumid, $userid]);
     $albumResult = $albumCheck->fetch();
 
-    if ($albumResult && move_uploaded_file($tmp, $lokasi . $nama_foto)) {
-        $query = $pdo->prepare (
-            "INSERT INTO gallery_foto (JudulFoto, DeskripsiFoto, TanggalUnggah, LokasiFile, AlbumID, UserID) VALUES (?, ?, ?, ?, ?, ?)"
-        );
-
-        if ($query->execute([$judul, $deskripsi, $tanggal, $nama_foto, $albumid, $userid])) {
-            echo "<script>alert('Tambah Foto Berhasil'); window.location='foto.php'</script>";
+    if ($albumResult && move_uploaded_file($tmp, $lokasifoto . $namafoto)) {
+        $query = $pdo->prepare('INSERT INTO gallery_foto (JudulFoto, DeskripsiFoto, TanggalUnggah, LokasiFile, AlbumID, UserID) VALUES (?, ?, ?, ?, ?, ?)');
+        if ($query->execute([$judulfoto, $deskripsifoto, $tanggalunggah, $namafoto, $albumid, $userid])) {
+            echo "<script>alert('Uploaded Successfully!');window.location='foto.php';</script>";
         } else {
-            unlink ($lokasi . $nama_foto);
-            echo "<script>alert('Tambah Foto Gagal'); window.location='foto.php'</script>";
+            unlink ($lokasifoto . $namafoto);
+            echo "<script>alert('Uploaded Failed!');window.location='foto.php';</script>";
         }
     }
 }
 
 if (isset($_POST['edit_foto'])) {
     $fotoid = $_POST['FotoID'];
-    $judul = $_POST['JudulFoto'];
-    $deskripsi = $_POST['DeskripsiFoto'];
+    $judulfoto = $_POST['JudulFoto'];
+    $deskripsifoto = $_POST['DeskripsiFoto'];
     $albumid = $_POST['AlbumID'];
-
-    $albumCheck = $pdo->prepare (
-        "SELECT AlbumID FROM gallery_album WHERE AlbumID = ? AND UserID = ?"
-    );
-
+    
+    $albumCheck = $pdo->prepare ('SELECT AlbumID FROM gallery_album WHERE AlbumID = ? AND UserID = ?');
     $albumCheck->execute([$albumid, $userid]);
     $albumResult = $albumCheck->fetch();
 
     if ($albumResult) {
-        $query = $pdo->prepare (
-            "UPDATE gallery_foto SET JudulFoto = ?, DeskripsiFoto = ?, AlbumID = ? WHERE FotoID = ? AND UserID = ?"
-        );
-
-        if ($query->execute([$judul, $deskripsi, $albumid, $fotoid, $userid])) {
-            echo "<script>alert('Update Foto Berhasil'); window.location='foto.php'</script>";
+        $query = $pdo->prepare ('UPDATE gallery_foto SET JudulFoto = ?, DeskripsiFoto = ?, AlbumID = ? WHERE FotoID = ? AND UserID = ?');
+        if ($query->execute([$judulfoto, $deskripsifoto, $albumid, $fotoid, $userid])) {
+            echo "<script>alert('Updated Successfully!');window.location='foto.php';</script>";
         } else {
-            echo "<script>alert('Update Foto Gagal'); window.location='foto.php'</script>";
+            echo "<script>alert('Updated Failed!');window.location='foto.php';</script>";
         }
     }
 }
 
 if (isset($_GET['hapus'])) {
     $fotoid = $_GET['hapus'];
-    $lokasiCheck = $pdo->prepare ("SELECT LokasiFile FROM gallery_foto WHERE FotoID = ? AND UserID = ?");
+    $lokasiCheck = $pdo->prepare('SELECT LokasiFile FROM gallery_foto WHERE FotoID = ? AND UserID = ?');
     $lokasiCheck->execute([$fotoid, $userid]);
     $lokasiResult = $lokasiCheck->fetch();
 
     if ($lokasiResult) {
-        $nama_file = $lokasiResult['LokasiFile'];
+        $namafile = $lokasiResult['LokasiFile'];
 
-        if (is_file('assets/img/' . $nama_file)) {
-            unlink('assets/img/' . $nama_file);
+        if (is_file('assets/img/' . $namafile)) {
+            unlink ('assets/img/' .$namafile);
         }
-        
-        $delete = $pdo->prepare ("DELETE FROM gallery_foto WHERE FotoID = ? AND UserID = ?");
-        $delete->execute([$fotoid, $userid]);
-        echo "<script>alert('Hapus Foto Berhasil'); window.location='foto.php'</script>";
-    } else {
-        echo "<script>alert('Hapus Foto Gagal'); window.location='foto.php'</script>";
+
+        $query = $pdo->prepare('DELETE FROM gallery_foto WHERE FotoID = ? AND UserID = ?');
+        if ($query->execute([$fotoid, $userid])) {
+            echo "<script>alert('Deleted Successfully!');window.location='foto.php';</script>";
+        } else {
+            echo "<script>alert('Deleted Failed!');window.location='foto.php';</script>";
+        }
     }
 }
 
 if (isset($_GET['edit'])) {
-    $fotoid = filter_input (INPUT_GET, 'edit', FILTER_VALIDATE_INT);
+    $fotoid = filter_input(INPUT_GET, 'edit', FILTER_VALIDATE_INT);
     if (!$fotoid) {
-        header ('Location = foto.php');
+        header('Location: foto.php');
         exit;
-    } 
+    }
 
-    $query_edit = $pdo->prepare (
-        "SELECT * FROM gallery_foto WHERE FotoID = ? AND UserID = ?"
-    );
-    $query_edit->execute([$fotoid, $userid]);
-    $editResult = $query_edit->fetch();
+    $editCheck = $pdo->prepare('SELECT * FROM gallery_foto WHERE FotoID = ? AND UserID = ?');
+    $editCheck->execute([$fotoid, $userid]);
+    $editResult = $editCheck->fetch();
 
     if (!$editResult) {
-        header ('Location = foto.php');
+        header('Location: foto.php');
         exit;
     }
 }
+
 ?>
 
 <!DOCTYPE html>
