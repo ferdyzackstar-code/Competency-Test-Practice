@@ -100,121 +100,116 @@ if (isset($_GET['edit'])) {
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <title>Kelola Foto - Galeri Foto</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photos - Web Gallery</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <div class="navbar">
-        <a href="index.php">Beranda (Galeri)</a>
-        <a href="album.php">Kelola Album</a>
-        <a href="foto.php">Kelola Foto</a>
+        <a href="index.php">Home</a>
+        <a href="album.php">My Albums</a>
+        <a href="foto.php">My Photos</a>
         <a href="logout.php" class="right">Logout</a>
     </div>
-
     <div class="container" style="max-width: 800px;">
-        <h2>Kelola Foto</h2>
-        
-        <?php
-        // CEK MODE: Apakah user sedang klik tombol Edit?
-        if (isset($_GET['edit'])) {
-        ?>
-            <!-- TAMPILAN FORM EDIT -->
-            <form method="POST" action="">
-                <input type="hidden" name="FotoID" value="<?php echo $editResult['FotoID']; ?>">
+        <?php if (isset($_GET['edit'])) { ?>
+            <form action="" method="POST">
+                <input type="hidden" name="FotoID" value="<?= $editResult['FotoID'] ?>">
                 <div class="form-group">
-                    <label>Judul Foto</label>
-                    <input type="text" name="JudulFoto" class="form-control" value="<?php echo $editResult['JudulFoto']; ?>" required>
+                    <label for="">Photo Name</label>
+                    <input type="text" name="JudulFoto" class="form-control" value="<?= $editResult['JudulFoto'] ?>" required>
                 </div>
                 <div class="form-group">
-                    <label>Deskripsi Foto</label>
-                    <textarea name="DeskripsiFoto" class="form-control" required><?php echo $editResult['DeskripsiFoto']; ?></textarea>
+                    <label for="">Photo Descriptions</label>
+                    <textarea name="DeskripsiFoto" class="form-control" required id=""><?= $editResult['DeskripsiFoto'] ?></textarea>
                 </div>
                 <div class="form-group">
-                    <label>Pindah Album</label>
-                    <select name="AlbumID" class="form-control" required>
-                        <?php
-                        $sql_album = $pdo->prepare("SELECT * FROM gallery_album WHERE UserID = ?");
-                        $sql_album->execute([$userid]);
-                        while ($album = $sql_album->fetch()) {
-                            // Cek jika album ini adalah album foto tersebut, maka berikan atribut 'selected'
-                            $selected = ($album['AlbumID'] == $editResult['AlbumID']) ? 'selected' : '';
-                            echo "<option value='" . $album['AlbumID'] . "' $selected>" . $album['NamaAlbum']."</option>";
-                        }
+                    <label for="">Change Albums</label>
+                    <select name="AlbumID" id="" class="form-control" required>
+                        <?php 
+                            $sql = $pdo->prepare('SELECT * FROM gallery_album WHERE UserID = ?');
+                            $sql->execute([$userid]);
+                            while ($album = $sql->fetch()) {
+                                $selected = ($album['AlbumID'] == $editResult['AlbumID']) ? 'selected' : '';
                         ?>
+                        <option value="<?= $album['AlbumID'] ?>" <?= $selected ?>>
+                            <?= $album['NamaAlbum']; ?>
+                        </option>
+                        <?php } ?>
                     </select>
                 </div>
-                <!-- Perhatikan: Tidak ada input file gambar di sini! -->
-                <button type="submit" name="edit_foto" class="btn" style="background-color: #ff9800;">Simpan Perubahan</button>
-                <a href="foto.php" class="btn" style="background-color: #6c757d; display: inline-block; text-align: center; margin-top: 10px; box-sizing: border-box;">Batal Edit</a>
+                <button class="btn" type="submit" name="edit_foto" style="background-color: orange;">Update Photo</button>
+                <a href="foto.php" class="btn" style="display: inline-block; margin-top: 10px; text-align: center; background-color: gray;">Cancel</a>
             </form>
-
         <?php } else { ?>
-            <!-- TAMPILAN FORM TAMBAH (Original) -->
-            <form method="POST" action="" enctype="multipart/form-data">
+            <form action="" method="POST" enctype="multipart/form-data">
                 <div class="form-group">
-                    <label>Judul Foto</label>
+                    <label for="">Photo Name</label>
                     <input type="text" name="JudulFoto" class="form-control" required>
                 </div>
                 <div class="form-group">
-                    <label>Deskripsi Foto</label>
-                    <textarea name="DeskripsiFoto" class="form-control" required></textarea>
+                    <label for="">Photo Descriptions</label>
+                    <textarea name="DeskripsiFoto" class="form-control" required id=""></textarea>
                 </div>
                 <div class="form-group">
-                    <label>Pilih Album</label>
-                    <select name="AlbumID" class="form-control" required>
-                        <option value="">-- Pilih Album --</option>
-                        <?php
-                        $sql_album = $pdo->prepare("SELECT * FROM gallery_album WHERE UserID = ?");
-                        $sql_album->execute([$userid]);
-                        while ($album = $sql_album->fetch()) {
-                            echo "<option value='".$album['AlbumID']."'>".$album['NamaAlbum']."</option>";
-                        }
+                    <label for="">Photo Albums</label>
+                    <select name="AlbumID" id="" class="form-control" required>
+                        <option value="">-- Select Albums --</option>
+                        <?php 
+                            $sql = $pdo->prepare('SELECT * FROM gallery_album WHERE UserID = ?');
+                            $sql->execute([$userid]);
+                            while ($album = $sql->fetch()) {
                         ?>
+                        <option value="<?= $album['AlbumID'] ?>">
+                            <?= $album['NamaAlbum']; ?>
+                        </option>
+                        <?php } ?>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>File Foto</label>
-                    <input type="file" name="LokasiFile" class="form-control" accept="image/*" required>
+                    <label for="">Photo File</label>
+                    <input type="file" name="LokasiFile" accept="image/*" class="form-control" required>
                 </div>
-                <button type="submit" name="tambah_foto" class="btn">Unggah Foto</button>
+                <button class="btn" type="submit" name="tambah_foto">Create Photo</button>
             </form>
-
         <?php } ?>
-
-        <hr style="margin: 30px 0;">
-
-        <!-- Tabel Tampil Foto -->
-        <h3>Daftar Foto Saya</h3>
+        <hr style="margin: 30px;">
         <table>
             <thead>
                 <tr>
                     <th>No</th>
-                    <th>Foto</th>
-                    <th>Judul</th>
-                    <th>Deskripsi</th>
-                    <th>Album</th>
-                    <th>Tanggal</th>
-                    <th>Aksi</th>
+                    <th>Photo</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Album Name</th>
+                    <th>Date</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
-                <?php
+                <?php 
                 $no = 1;
-                $sql = $pdo->prepare("SELECT gallery_foto.*, gallery_album.NamaAlbum FROM gallery_foto INNER JOIN gallery_album ON gallery_foto.AlbumID = gallery_album.AlbumID WHERE gallery_foto.UserID = ?");
-                $sql->execute([$userid]);
+                $sql = $pdo->prepare(
+                    "SELECT gallery_foto.*, gallery_album.NamaAlbum
+                    FROM gallery_foto
+                    INNER JOIN gallery_album
+                    ON gallery_foto.AlbumID = gallery_album.AlbumID
+                    WHERE gallery_foto.UserID = ?"
+                );
+                $sql->execute([$userid]);       
                 while ($data = $sql->fetch()) {
                 ?>
                 <tr>
-                    <td><?php echo $no++; ?></td>
-                    <td><img src="assets/img/<?php echo $data['LokasiFile']; ?>" width="100" style="border-radius: 4px;"></td>
-                    <td><?php echo $data['JudulFoto']; ?></td>
-                    <td><?php echo $data['DeskripsiFoto']; ?></td>
-                    <td><?php echo $data['NamaAlbum']; ?></td>
-                    <td><?php echo $data['TanggalUnggah']; ?></td>
+                    <td><?= $no++ ?></td>
+                    <td><img src="assets/img/<?= $data['LokasiFile'] ?>" alt="" width="100" style="border-radius: 4px;"></td>
+                    <td><?= $data['JudulFoto'] ?></td>
+                    <td><?= $data['DeskripsiFoto'] ?></td>
+                    <td><?= $data['NamaAlbum'] ?></td>
+                    <td><?= $data['TanggalUnggah'] ?></td>
                     <td>
-                        <!-- Tambahan Tombol Edit di sini -->
-                        <a href="?edit=<?php echo $data['FotoID']; ?>" style="color: #ff9800; font-weight: bold; text-decoration: none;">Edit</a> |
-                        <a href="?hapus=<?php echo $data['FotoID']; ?>" onclick="return confirm('Yakin ingin menghapus foto ini?')" style="color: red; text-decoration: none;">Hapus</a>
+                        <a href="?edit=<?= $data['FotoID'] ?>" style="color: orange; font-weight: bold;">Edit</a>
+                        <a href="?hapus=<?= $data['FotoID'] ?>" onclick="return confirm('Are you sure to delete this photo?')" style="color: red; font-weight: bold;">Delete</a>
                     </td>
                 </tr>
                 <?php } ?>
